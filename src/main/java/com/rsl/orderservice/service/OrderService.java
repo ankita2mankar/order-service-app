@@ -20,6 +20,7 @@ import java.util.logging.Logger;
  * <p>Execution flow for {@link #placeOrder}:</p>
  * <pre>
  *   placeOrder
+ *     -> DiscountService.validateCoupon  (reject unknown coupons early)
  *     -> build the Order from the requested lines
  *     -> InventoryService.reserve   (hold the stock)
  *     -> PricingService.subtotalCents
@@ -61,6 +62,12 @@ public class OrderService {
     public Order placeOrder(String orderId, Customer customer,
                             List<String[]> lines, String couponCode) {
         log.info("Placing order " + orderId + " for " + customer.getName());
+
+        // Validate the coupon FIRST, before any side effects (e.g. inventory
+        // reservation) take place, so an invalid coupon rejects the order
+        // cleanly instead of leaving partial state behind.
+        discountService.validateCoupon(couponCode);
+
         Order order = new Order(orderId, customer);
         order.setCouponCode(couponCode);
 

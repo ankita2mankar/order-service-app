@@ -1,5 +1,6 @@
 package com.rsl.orderservice;
 
+import com.rsl.orderservice.exception.InvalidCouponException;
 import com.rsl.orderservice.model.Coupon;
 import com.rsl.orderservice.model.Customer;
 import com.rsl.orderservice.model.Order;
@@ -77,6 +78,9 @@ public class App {
         log.info("--- Scenario " + title + " ---");
         try {
             scenario.run();
+        } catch (InvalidCouponException e) {
+            System.out.println("  -> REJECTED: " + e.getMessage());
+            log.warning("Order rejected in scenario '" + title + "': " + e.getMessage());
         } catch (RuntimeException e) {
             System.out.println("  -> FAILED: " + e);
             log.log(Level.SEVERE, "Scenario failed: " + title, e);
